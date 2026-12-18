@@ -1,0 +1,36 @@
+name: eventpass_checker
+description: EventPass Soát vé - quét mã QR và check-in tại cổng sự kiện.
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.0
+  flutter: ">=3.38.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.2.0
+  flutter_secure_storage: ">=10.0.0 <12.0.0"
+  mobile_scanner: ^7.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  fonts:
+    - family: BeVietnamPro
+      fonts:
+        - asset: assets/fonts/BeVietnamPro-400.ttf
+          weight: 400
+        - asset: assets/fonts/BeVietnamPro-500.ttf
+          weight: 500
+        - asset: assets/fonts/BeVietnamPro-600.ttf
+          weight: 600
+        - asset: assets/fonts/BeVietnamPro-700.ttf
+          weight: 700
+        - asset: assets/fonts/BeVietnamPro-800.ttf
+          weight: 800
