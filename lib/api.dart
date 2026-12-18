@@ -24,7 +24,7 @@ class Config {
     final api = Uri.parse(apiBase);
     if (!u.hasScheme) return api.resolve(url).toString();
     if (u.host != 'localhost' && u.host != '127.0.0.1') return url;
-    return u.replace(scheme: api.scheme, host: api.host, port: api.hasPort ? api.port : null).toString();
+    return u.replace(scheme: api.scheme, host: api.host, port: api.port).toString();
   }
 }
 
@@ -73,7 +73,7 @@ class Session extends ChangeNotifier {
 
   Future<void> load() async {
     try {
-      final raw = await _storage.read(key: _key);
+      final raw = await _storage.read(key: _key).timeout(const Duration(seconds: 8));
       if (raw != null) _data = asJ(jsonDecode(raw));
     } catch (_) {
       _data = null; // unreadable: sign in again
@@ -83,14 +83,14 @@ class Session extends ChangeNotifier {
   Future<void> save(J data) async {
     final first = _data == null;
     _data = data;
-    await _persist();
+    _persist();
     if (first) notifyListeners(); // a refresh only swaps tokens
   }
 
   Future<void> clear({String? flash}) async {
     _data = null;
     _flash = flash;
-    await _persist();
+    _persist();
     notifyListeners();
   }
 
@@ -100,12 +100,15 @@ class Session extends ChangeNotifier {
     return f;
   }
 
-  Future<void> _persist() async {
-    try {
-      await (_data == null ? _storage.delete(key: _key) : _storage.write(key: _key, value: jsonEncode(_data)));
-    } catch (e) {
-      debugPrint('Could not store the session: $e');
-    }
+  Future<void> _writes = Future.value();
+
+  /// Written in the background, in order: the phone's secure storage can be slow, and signing in must not wait for it.
+  void _persist() {
+    final value = _data == null ? null : jsonEncode(_data);
+    _writes = _writes
+        .then((_) => value == null ? _storage.delete(key: _key) : _storage.write(key: _key, value: value))
+        .timeout(const Duration(seconds: 15))
+        .then((_) {}, onError: (Object e) => debugPrint('Could not store the session: $e'));
   }
 }
 
